@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICU监护仪报警疲劳SPC分析器 - 上传数据</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "SimHei", sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1565C0, #1976D2);
+            color: #fff;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .form-section {
+            margin-bottom: 28px;
+        }
+
+        .form-section h3 {
+            font-size: 16px;
+            color: #1565C0;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #E3F2FD;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .form-group label span {
+            color: #999;
+            font-weight: normal;
+            font-size: 12px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="file"] {
+            background: #f9f9f9;
+            padding: 12px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #1565C0;
+            box-shadow: 0 0 0 3px rgba(21, 101, 192, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: linear-gradient(135deg, #1565C0, #1976D2);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 24px;
+        }
+
+        .info-box {
+            background: #E3F2FD;
+            border-left: 4px solid #1565C0;
+            padding: 16px;
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 24px;
+        }
+
+        .info-box h4 {
+            color: #1565C0;
+            margin-bottom: 8px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .info-box li {
+            margin-bottom: 4px;
+        }
+
+        .file-hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .footer {
+            background: #f5f5f5;
+            padding: 16px 32px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .footer a {
+            color: #1565C0;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>ICU监护仪报警疲劳SPC分析器</h1>
+            <div class="subtitle">统计过程控制（SPC）X-bar控制图 · 版本 {{ version }}</div>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h4>使用说明</h4>
+                <ul>
+                    <li>上传 CSV 或 Excel 格式的监护仪报警数据文件</li>
+                    <li>支持按科室、严重级别、班次进行筛选分析</li>
+                    <li>系统将自动进行 SPC 分析，生成报警疲劳风险报告</li>
+                    <li>可自定义控制限参数（σ倍数）和趋势检测灵敏度</li>
+                </ul>
+            </div>
+
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <div class="form-section">
+                    <h3>数据文件</h3>
+                    <div class="form-group">
+                        <label for="file">选择文件 <span>（必需）</span></label>
+                        <input type="file" id="file" name="file" accept=".csv,.xlsx,.xls" required>
+                        <div class="file-hint">支持 .csv、.xlsx、.xls 格式，最大 16MB</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>筛选条件（可选）</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="department">科室</label>
+                            <select id="department" name="department">
+                                <option value="">全部科室</option>
+                                <option value="ICU-1">ICU-1</option>
+                                <option value="ICU-2">ICU-2</option>
+                                <option value="ICU-3">ICU-3</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="severity">严重级别</label>
+                            <select id="severity" name="severity">
+                                <option value="">全部级别</option>
+                                <option value="critical">Critical（危急）</option>
+                                <option value="warning">Warning（警告）</option>
+                                <option value="info">Info（信息）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="shift">班次</label>
+                        <select id="shift" name="shift">
+                            <option value="">全部班次</option>
+                            <option value="白班">白班</option>
+                            <option value="中班">中班</option>
+                            <option value="夜班">夜班</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>分析参数</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sigma">控制限 σ 倍数 <span>（默认 3.0）</span></label>
+                            <input type="number" id="sigma" name="sigma" value="3.0" min="1" max="6" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="trend_n">趋势检测点数 <span>（默认 5）</span></label>
+                            <input type="number" id="trend_n" name="trend_n" value="5" min="3" max="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="min_samples">最小样本数 <span>（默认 10，样本数不足时不进行异常检测）</span></label>
+                        <input type="number" id="min_samples" name="min_samples" value="10" min="2" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="response_threshold">响应超时阈值（分钟） <span>（默认 5）</span></label>
+                        <input type="number" id="response_threshold" name="response_threshold" value="5" min="1" max="60">
+                    </div>
+                    <div class="form-group">
+                        <label for="institution">机构名称 <span>（显示在报告页眉和页脚）</span></label>
+                        <input type="text" id="institution" name="institution" placeholder="如：XX医院ICU科室">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn">上传并分析</button>
+                    <button type="reset" class="btn btn-secondary">重置</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="footer">
+            <p>ICU监护仪报警疲劳SPC分析器 · 使用统计过程控制（SPC）方法分析报警数据</p>
+            <p>如需使用命令行工具，请参考 <a href="https://github.com/your-repo/alarm-fatigue-spc-analyzer">GitHub</a></p>
+        </div>
+    </div>
+</body>
+</html>

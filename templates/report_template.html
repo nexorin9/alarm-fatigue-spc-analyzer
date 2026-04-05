@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "SimHei", sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* 页眉 */
+        .header {
+            background: linear-gradient(135deg, #1565C0, #1976D2);
+            color: #fff;
+            padding: 24px 32px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header .dept-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 4px;
+            padding: 4px 12px;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .header .meta {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .header .institution-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        /* 页面信息栏 */
+        .info-bar {
+            background: #E3F2FD;
+            padding: 12px 32px;
+            border-bottom: 1px solid #BBDEFB;
+            font-size: 13px;
+            color: #1565C0;
+        }
+
+        /* 摘要卡片 */
+        .summary-cards {
+            display: flex;
+            gap: 16px;
+            padding: 20px 32px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1;
+            min-width: 180px;
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1565C0;
+        }
+
+        .card .label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .card.alert .value {
+            color: #D32F2F;
+        }
+
+        /* 区块 */
+        .section {
+            padding: 24px 32px;
+            border-top: 1px solid #eee;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1565C0;
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 4px solid #1565C0;
+        }
+
+        /* 控制图区域 */
+        .chart-container {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        /* 表格样式（台账式） */
+        .ledger-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .ledger-table th {
+            background: #1565C0;
+            color: #fff;
+            padding: 10px 12px;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #1565C0;
+        }
+
+        .ledger-table td {
+            padding: 8px 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        /* 交替行颜色 */
+        .ledger-table tbody tr:nth-child(even) {
+            background: #F5F5F5;
+        }
+
+        .ledger-table tbody tr:nth-child(odd) {
+            background: #FFFFFF;
+        }
+
+        /* 红色高亮 */
+        .ledger-table .alert-high {
+            background: #FFEBEE !important;
+            color: #D32F2F;
+            font-weight: 600;
+        }
+
+        .ledger-table .alert-medium {
+            background: #FFF3E0 !important;
+            color: #E65100;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-critical {
+            background: #D32F2F;
+            color: #fff;
+        }
+
+        .badge-warning {
+            background: #FF9800;
+            color: #fff;
+        }
+
+        .badge-info {
+            background: #2196F3;
+            color: #fff;
+        }
+
+        .badge-trend {
+            background: #9C27B0;
+            color: #fff;
+        }
+
+        .suggestion {
+            font-size: 12px;
+            color: #555;
+            text-align: left;
+        }
+
+        /* 分隔线 */
+        .divider {
+            border: none;
+            border-top: 1px dashed #ddd;
+            margin: 16px 0;
+        }
+
+        /* 响应超时 */
+        .timeout-section {
+            background: #FFF8E1;
+            border: 1px solid #FFE082;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .timeout-stat {
+            display: inline-block;
+            margin-right: 24px;
+            font-size: 13px;
+        }
+
+        .timeout-stat strong {
+            color: #F57C00;
+            font-size: 18px;
+        }
+
+        /* 无数据 */
+        .no-data {
+            text-align: center;
+            color: #999;
+            padding: 32px;
+            font-size: 14px;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: #fafafa;
+            border-top: 1px solid #eee;
+            padding: 16px 32px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .footer .institution {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .footer .disclaimer {
+            color: #999;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* 打印友好 */
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .section {
+                page-break-inside: avoid;
+            }
+
+            .card {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* 科室标签 */
+        .dept-label {
+            display: inline-block;
+            background: #E3F2FD;
+            color: #1565C0;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页眉 -->
+        <div class="header">
+            {% if institution_name %}
+            <div class="institution-name">{{ institution_name }}</div>
+            {% endif %}
+            <h1>{{ title }}</h1>
+            <div>
+                {% for dept in spc_summary.departments %}
+                <span class="dept-badge">{{ dept }}</span>
+                {% endfor %}
+            </div>
+            <div class="meta">
+                <span>生成时间：{{ generated_at }}</span> &nbsp;|&nbsp;
+                <span>分析工具：{{ generated_by }}</span>
+            </div>
+        </div>
+
+        <!-- 信息栏 -->
+        <div class="info-bar">
+            <strong>统计范围：</strong>
+            {% for dept in spc_summary.departments %}{{ dept }}{% if not loop.last %}、{% endif %}{% endfor %}
+        </div>
+
+        <!-- 摘要卡片 -->
+        <div class="summary-cards">
+            <div class="card">
+                <div class="value">{{ spc_summary.total_records }}</div>
+                <div class="label">总记录数</div>
+            </div>
+            <div class="card alert">
+                <div class="value">{{ spc_summary.anomaly_count }}</div>
+                <div class="label">异常时段数</div>
+            </div>
+            <div class="card alert">
+                <div class="value">{{ spc_summary.anomaly_rate }}</div>
+                <div class="label">异常率</div>
+            </div>
+            <div class="card">
+                <div class="value">{{ timeout_summary.total }}</div>
+                <div class="label">响应超时记录（>5min）</div>
+            </div>
+        </div>
+
+        <!-- SPC 控制图 -->
+        <div class="section">
+            <h2 class="section-title">SPC 控制图（X-bar）</h2>
+
+            <!-- 多科室对比图 -->
+            {% if multi_chart_svg %}
+            <div class="chart-container">
+                <div class="chart-title">各科室各班次平均报警次数对比</div>
+                {{ multi_chart_svg }}
+            </div>
+            {% endif %}
+
+            <!-- 多科室叠加对比图（Task 17 新增） -->
+            {% if multi_dept_overlay_svg %}
+            <div class="chart-container">
+                <div class="chart-title">各科室 SPC 控制图横向叠加对比</div>
+                {{ multi_dept_overlay_svg }}
+            </div>
+            {% endif %}
+
+            <!-- 多科室对比汇总表（Task 17 新增） -->
+            {% if multi_dept_comparison %}
+            <div class="chart-container" style="margin-top: 20px;">
+                <div class="chart-title">各科室各班次 SPC 参数对比汇总</div>
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>科室</th>
+                            <th>班次</th>
+                            <th>均值(CL)</th>
+                            <th>控制上限(UCL)</th>
+                            <th>控制下限(LCL)</th>
+                            <th>最大报警数</th>
+                            <th>最小报警数</th>
+                            <th>异常次数</th>
+                            <th>异常率</th>
+                            <th>异常类型</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in multi_dept_comparison %}
+                        <tr class="{% if row.anomaly_count > 0 %}alert-high{% endif %}">
+                            <td><strong>{{ row.department }}</strong></td>
+                            <td>{{ row.shift }}</td>
+                            <td>{{ "%.1f"|format(row.mean) }}</td>
+                            <td>{{ "%.1f"|format(row.ucl) }}</td>
+                            <td>{{ "%.1f"|format(row.lcl) }}</td>
+                            <td>{{ row.max_alarm }}</td>
+                            <td>{{ row.min_alarm }}</td>
+                            <td>{{ row.anomaly_count }}</td>
+                            <td>{{ row.anomaly_rate }}</td>
+                            <td>
+                                {% if row.anomaly_types %}
+                                {% for atype in row.anomaly_types.split(', ') %}
+                                {% if atype == 'mean_shift_high' %}
+                                <span class="badge badge-critical">均值漂移↑</span>
+                                {% elif atype == 'mean_shift_low' %}
+                                <span class="badge badge-warning">均值漂移↓</span>
+                                {% elif atype == 'trend' %}
+                                <span class="badge badge-trend">趋势异常</span>
+                                {% else %}
+                                <span class="badge badge-info">{{ atype }}</span>
+                                {% endif %}
+                                {% endfor %}
+                                {% else %}
+                                <span style="color: #4CAF50;">正常</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <!-- 各科室独立控制图 -->
+            <div class="chart-grid">
+                {% for dept, chart_svg in control_charts.items() %}
+                <div class="chart-container">
+                    <div class="dept-label">{{ dept }}</div>
+                    {{ chart_svg }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 异常时段清单 -->
+        <div class="section">
+            <h2 class="section-title">报警疲劳高风险时段清单</h2>
+
+            {% if anomaly_records %}
+            <table class="ledger-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>科室</th>
+                        <th>班次</th>
+                        <th>报警次数</th>
+                        <th>异常类型</th>
+                        <th>控制限(UCL/LCL)</th>
+                        <th>建议措施</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in anomaly_records %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ record.department }}</td>
+                        <td>{{ record.shift }}</td>
+                        <td class="{% if record.anomaly_type == 'mean_shift_high' %}alert-high{% elif record.anomaly_type == 'trend' %}alert-medium{% endif %}">
+                            {{ record.alarm_count }}
+                        </td>
+                        <td>
+                            {% if record.anomaly_type == 'mean_shift_high' %}
+                            <span class="badge badge-critical">均值漂移（高）</span>
+                            {% elif record.anomaly_type == 'mean_shift_low' %}
+                            <span class="badge badge-warning">均值漂移（低）</span>
+                            {% elif record.anomaly_type == 'trend' %}
+                            <span class="badge badge-trend">趋势异常</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ record.anomaly_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ "%.1f"|format(record.ucl) }} / {{ "%.1f"|format(record.lcl) }}</td>
+                        <td class="suggestion">{{ record.suggestion }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">未检测到异常时段</div>
+            {% endif %}
+        </div>
+
+        <!-- 护士响应超时记录 -->
+        <div class="section">
+            <h2 class="section-title">护士响应超时记录汇总</h2>
+
+            {% if timeout_summary.total > 0 %}
+            <div class="timeout-section">
+                <p style="margin-bottom: 12px;">
+                    <strong>超时概况：</strong>
+                    <span class="timeout-stat">总超时数：<strong>{{ timeout_summary.total }}</strong></span>
+                    {% for dept, count in timeout_summary.by_department.items() %}
+                    <span class="timeout-stat">{{ dept }}：<strong>{{ count }}</strong>条</span>
+                    {% endfor %}
+                </p>
+
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>科室</th>
+                            <th>床位</th>
+                            <th>报警时间</th>
+                            <th>报警类型</th>
+                            <th>严重级别</th>
+                            <th>响应时长(分钟)</th>
+                            <th>班次</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for _, row in response_timeout_df.head(20).iterrows() %}
+                        <tr>
+                            <td>{{ row.department }}</td>
+                            <td>{{ row.bed_no }}</td>
+                            <td>{{ row.alarm_timestamp.strftime('%Y-%m-%d %H:%M') if row.alarm_timestamp else '' }}</td>
+                            <td>{{ row.alarm_type }}</td>
+                            <td>
+                                {% if row.severity == 'critical' %}
+                                <span class="badge badge-critical">严重</span>
+                                {% elif row.severity == 'warning' %}
+                                <span class="badge badge-warning">警告</span>
+                                {% else %}
+                                <span class="badge badge-info">{{ row.severity }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="alert-high">{{ "%.1f"|format(row.response_minutes) if row.response_minutes else '' }}</td>
+                            <td>{{ row.shift }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                {% if timeout_summary.total > 20 %}
+                <p style="font-size: 12px; color: #999; margin-top: 8px;">
+                    （仅展示前20条记录，超时记录共 {{ timeout_summary.total }} 条）
+                </p>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="no-data">无响应超时记录（响应时间均小于5分钟）</div>
+            {% endif %}
+        </div>
+
+        <!-- 附录：SPC 参数说明 -->
+        <div class="section">
+            <h2 class="section-title">附录：SPC 参数说明</h2>
+            <table class="ledger-table">
+                <thead>
+                    <tr>
+                        <th>参数</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>CL（中心线）</td>
+                        <td>各班次报警次数的均值，反映正常状态下的平均水平</td>
+                    </tr>
+                    <tr>
+                        <td>UCL（控制上限）</td>
+                        <td>均值 + 3σ，超出此线视为异常偏高，存在报警疲劳风险</td>
+                    </tr>
+                    <tr>
+                        <td>LCL（控制下限）</td>
+                        <td>均值 - 3σ，低于此线视为异常偏低，可能存在数据采集问题</td>
+                    </tr>
+                    <tr>
+                        <td>均值漂移</td>
+                        <td>报警次数超出 UCL 或低于 LCL，通常由设备故障、护士短缺或患者病情变化引起</td>
+                    </tr>
+                    <tr>
+                        <td>趋势异常</td>
+                        <td>连续5个点呈上升趋势，是报警疲劳的早期信号</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 报警类型分布分析（Task 19 新增） -->
+        {% if alarm_type_dist_table %}
+        <div class="section">
+            <h2 class="section-title">报警类型分布分析</h2>
+
+            <!-- 报警类型饼图 -->
+            {% if alarm_type_pie_svg %}
+            <div class="chart-container">
+                <div class="chart-title">各科室报警类型构成（饼图）</div>
+                {{ alarm_type_pie_svg }}
+            </div>
+            {% endif %}
+
+            <!-- 报警类型柱状图 -->
+            {% if alarm_type_bar_svg %}
+            <div class="chart-container">
+                <div class="chart-title">各科室报警类型分布对比（柱状图）</div>
+                {{ alarm_type_bar_svg }}
+            </div>
+            {% endif %}
+
+            <!-- 报警类型分布明细表 -->
+            <div class="chart-container">
+                <div class="chart-title">报警类型分布明细</div>
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>科室</th>
+                            <th>班次</th>
+                            <th>报警类型</th>
+                            <th>数量</th>
+                            <th>占比</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in alarm_type_dist_table %}
+                        <tr>
+                            <td><strong>{{ row.department }}</strong></td>
+                            <td>{{ row.shift }}</td>
+                            <td>{{ row.alarm_type }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>{{ row.percentage }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 页脚 -->
+        <div class="footer">
+            {% if institution_name %}
+            <p class="institution">{{ institution_name }}</p>
+            {% endif %}
+            <p>{{ title }} &mdash; {{ generated_by }}</p>
+            <p class="disclaimer">本报告由机器自动生成，仅供决策参考，如有疑问请联系信息科或护理部。</p>
+        </div>
+    </div>
+</body>
+</html>
